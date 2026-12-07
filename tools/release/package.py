@@ -73,7 +73,7 @@ def stage(build: Path, output: Path, asset: str, commit: str, ref: str) -> None:
         files[name] = sha256(destination)
     record = {
         "asset": asset, "commit": commit, "ref": ref,
-        "source": f"https://github.com/fcmv/Vector-64/tree/{commit}",
+        "source": "release-source.tar.gz",
         "compiler": compiler_files[0].read_text(encoding="utf-8"),
         "cmake_cache": cache,
         "network_sha256": sha256(ROOT / "nets/stk-vector-64.nnue"),
@@ -114,8 +114,7 @@ def notices(output: Path, commit: str) -> None:
             archive.write(path, name)
         archive.writestr("ui-dependencies.json", json.dumps(inventory, indent=2) + "\n")
         archive.writestr("SOURCE.txt", f"Source commit: {commit}\n"
-                         f"https://github.com/fcmv/Vector-64/tree/{commit}\n"
-                         f"https://github.com/fcmv/Vector-64/archive/{commit}.tar.gz\n"
+                         "Source archive: release-source.tar.gz\n"
                          "Build records and SHA256SUMS accompany these notices in the release.\n"
                          "Model provenance and distribution terms remain as recorded in nets/model-card.md.\n")
 

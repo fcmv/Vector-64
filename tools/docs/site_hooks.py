@@ -4,7 +4,7 @@ from __future__ import annotations
 import posixpath
 import re
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import urlsplit
 
 from mkdocs.config.defaults import MkDocsConfig
 from mkdocs.structure.files import Files
@@ -40,7 +40,7 @@ def on_page_markdown(markdown: str, page: Page, config: MkDocsConfig, files: Fil
     if source_name is None:
         return markdown
     source = ROOT / source_name
-    page.edit_url = f"https://github.com/fcmv/Vector-64/edit/main/{source_name}"
+    page.edit_url = None
     content = source.read_text(encoding="utf-8")
 
     def retarget(match: re.Match[str]) -> str:
@@ -55,9 +55,8 @@ def on_page_markdown(markdown: str, page: Page, config: MkDocsConfig, files: Fil
         if destination is not None:
             result = posixpath.relpath(destination, posixpath.dirname(page.file.src_uri) or ".")
         else:
-            relative = actual.relative_to(ROOT).as_posix()
-            kind = "tree" if actual.is_dir() else "blob"
-            result = f"https://github.com/fcmv/Vector-64/{kind}/main/{quote(relative)}"
+            # Keep the label for repository files that are not published pages.
+            return match["label"].removeprefix("!")[1:-1]
         if parsed.fragment:
             result += "#" + parsed.fragment
         return f"{match['label']}({result})"
